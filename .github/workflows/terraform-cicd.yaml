@@ -1,0 +1,39 @@
+name:"terraform course pipeline"
+
+on:
+  push:
+    branches:
+      -dev
+      -main
+    paths:
+      -09-practica/**
+      github/workflows/terraform-cicd.yaml
+
+env:
+  TF_VERSION: 'v1.13.5'
+  TF:ACTION:'apply'
+  WORKING_DIR :'09-practica'
+
+jobs:
+  terraform:
+    name:terraform deploy
+    runs-on: ubuntu-lastest
+
+    env:
+      ENVIRONMENT: ${{ github.dev == 'refs/heads/main' && 'prod' || 'dev' }}
+
+    permissions:
+      contents:read
+      id-token:write
+
+    defaults:
+      run:
+        working-directory: ${{env.WORKING_DIR}}
+    
+    steps:
+      -name: checkout
+      uses: action/checkout@4
+
+      -name: hashicorp/setup-terraform@v3
+      with
+        terraform_version: ${{env.TF_VERSION}}
